@@ -18,7 +18,9 @@ from pydantic import BaseModel, Field
 
 API = os.environ.get("TODAYZ_API_URL", "http://localhost:5000/api/v1").rstrip("/")
 
-app = FastAPI(title="TodayZ voice agent")
+# root_path: nginx serves this app under https://api.todayz.in/voice/
+# so /docs can load /voice/openapi.json (not /openapi.json on the API host).
+app = FastAPI(title="TodayZ voice agent", root_path="/voice")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
