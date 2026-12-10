@@ -26,4 +26,12 @@ jobs:
             # keep existing .env (TODAYZ_API_URL); do not overwrite
             sudo systemctl restart todayz-voice
             sudo systemctl is-active todayz-voice
-            curl -sf -o /dev/null -w "%{http_code}\n" http://127.0.0.1:5050/docs
+            # uvicorn needs a moment after restart before :5050 accepts connections
+            ok=0
+            for i in 1 2 3 4 5 6 7 8; do
+              sleep 1
+              code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:5050/docs || true)
+              echo "try $i -> HTTP $code"
+              if [ "$code" = "200" ]; then ok=1; break; fi
+            done
+            [ "$ok" = "1" ]
