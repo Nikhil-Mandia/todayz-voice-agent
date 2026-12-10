@@ -15,10 +15,23 @@ uvicorn app:app --reload --port 5050
 
 ## Production (AWS EC2)
 
-- Path example: `/var/www/todayz-voice`
-- Port: `5050`
+- Path: `/var/www/todayz-voice`
+- Port: `5050` (localhost only)
 - `TODAYZ_API_URL=https://api.todayz.in/api/v1`
-- See `deploy/todayz-voice.service` for systemd
-- Nginx: proxy `voice.todayz.in` ? `127.0.0.1:5050`
+- systemd: `deploy/todayz-voice.service`
+- Nginx on `api.todayz.in`: `location /voice/` → `127.0.0.1:5050/`
+  (does not change Node `location /` → `:5000`)
 
-Frontend: `VITE_VOICE_URL=https://voice.todayz.in`
+Public URL: `https://api.todayz.in/voice/`  
+Frontend: `VITE_VOICE_URL=https://api.todayz.in/voice`
+
+## CI/CD
+
+On push to `main`, `.github/workflows/deploy.yml` SSHs to EC2 and restarts
+**only** `todayz-voice` (never `pm2` / Node).
+
+Repo secrets (same values as `todayz_backend` is fine):
+
+- `EC2_HOST`
+- `EC2_USER`
+- `EC2_SSH_KEY`
